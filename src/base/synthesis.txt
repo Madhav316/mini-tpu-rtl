@@ -1,0 +1,23 @@
+
+3. Printing statistics.
+
+=== mesh ===
+
+        +----------Local Count, excluding submodules.
+        | 
+    11382 wires
+    71747 wire bits
+      374 public wires
+     7171 public wire bits
+        6 ports
+     2179 port bits
+    44160 cells
+    20096   $_AND_
+      512   $_NOT_
+     7552   $_OR_
+     2944   $_SDFFE_PP0P_
+    13056   $_XOR_
+
+End of script. Logfile hash: 2625ccc65e, time: 9.21s, user: 9.21s, system: 0.00s
+Yosys 0.72 (git sha1 fef57373c, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+Time spent: 32% 17x opt_expr (3 sec), 15% 1x techmap (1 sec), ...
