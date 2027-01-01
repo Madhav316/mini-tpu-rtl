@@ -14,3 +14,7 @@ map: hashes
 	cp -r src/. build/
 	ln -sfn "$(CURDIR)/deps" build/deps
 	cd build && bash map.sh
+
+.PHONY: axis
+axis: hashes
+	bash axis/test.sh
