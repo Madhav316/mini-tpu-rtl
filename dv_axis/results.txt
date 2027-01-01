@@ -1,0 +1,49 @@
+make axis-dv | Yosys 0.72, Z3 4.13.4.0, Verilator 5.054
+Design regression
+SAT proof finished - no model found: SUCCESS!
+PASS N=4 cycles=134447 packets=1322 output_waits=16985 errors=113 resets=163
+PASS N=8 cycles=363663 packets=1528 output_waits=44459 errors=175 resets=307
+Independent checks
+N=4 PASS reset
+N=4 PASS inductive-step
+N=4 PASS handshakes
+N=4 PASS parser-drain
+N=4 PASS mr
+N=4 PASS nr
+N=4 PASS kr
+N=4 PASS op
+N=4 PASS sh
+N=4 PASS core.bankA
+N=4 PASS core.bankB
+N=4 PASS offer-count
+N=4 PASS pack
+N=4 PASS hold
+N=4 PASS result-rank
+N=4 PASS launch-rank
+N=4 PASS pair-sequence
+N=4 PASS raw-select indices=16
+N=4 PASS scalar-transform
+N=8 PASS reset
+N=8 PASS inductive-step
+N=8 PASS handshakes
+N=8 PASS parser-drain
+N=8 PASS mr
+N=8 PASS nr
+N=8 PASS kr
+N=8 PASS op
+N=8 PASS sh
+N=8 PASS retain-A
+N=8 PASS core.bankA
+N=8 PASS core.bankB
+N=8 PASS offer-count
+N=8 PASS pack
+N=8 PASS hold
+N=8 PASS result-rank
+N=8 PASS launch-rank
+N=8 PASS pair-sequence
+N=8 PASS raw-select indices=64
+N=8 PASS scalar-transform
+PASS N=4 cycles=188063 packets=2923 output_waits=5200 errors=2401 resets=11
+N=4 negative control detected
+PASS N=8 cycles=856761 packets=5028 output_waits=21760 errors=4481 resets=36
+N=8 negative control detected

@@ -11,13 +11,13 @@ Programmable signed INT8 matrix tile for FPGA study. Choose N=4 or 8. The tile b
 Linux, Python 3.12, GNU make, C++20 and sha256sum. Run from the repository root with Python assertions enabled.
 
 ```bash
-python3 -m pip install --target deps verilator==5.54.0 yowasp-yosys==0.72.0.0.post1310
-make axis
+python3 -m pip install --target deps verilator==5.54.0 yowasp-yosys==0.72.0.0.post1310 z3-solver==4.13.4.0
+make axis-dv
 make check
 make replay
 ```
 
-Run `make axis` for the [64-bit stream wrapper](axis/README.md), its Python reference, protocol scoreboard and packer SAT checks. Allow several minutes for the original regressions. `make check` checks source hashes, runs the independent Python/Verilator vectors and runs Yosys SAT. Use `make directed` or `make formal` separately. `make replay` runs the original controller proof, convolution, encoded sweep, operand sweep and Lab 01 regression on a scratch copy. Run `make map` for the separate pre-LUT Xilinx resource pass. For Vivado, run `cd src` then `vivado -mode batch -source vivado.tcl -tclargs 8` or substitute 4. This is out-of-context only.
+Run `make axis-dv` for [adapter induction and independent packet tests](dv_axis/README.md). It includes `make axis` for the [64-bit stream wrapper](axis/README.md), its Python reference, protocol scoreboard and packer SAT checks. Allow several minutes for the original regressions. `make check` checks source hashes, runs the independent Python/Verilator vectors and runs Yosys SAT. Use `make directed` or `make formal` separately. `make replay` runs the original controller proof, convolution, encoded sweep, operand sweep and Lab 01 regression on a scratch copy. Run `make map` for the separate pre-LUT Xilinx resource pass. For Vivado, run `cd src` then `vivado -mode batch -source vivado.tcl -tclargs 8` or substitute 4. This is out-of-context only.
 
 ## Evidence and limits
 
