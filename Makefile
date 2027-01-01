@@ -18,3 +18,7 @@ map: hashes
 .PHONY: axis
 axis: hashes
 	bash axis/test.sh
+
+.PHONY: axis-dv
+axis-dv: axis
+	bash dv_axis/run.sh
