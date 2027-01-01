@@ -1,0 +1,21 @@
+Tile only | Yosys 0.72 | make matrix
+PASS mac_check
+PASS post_check
+PASS rank4
+PASS rank8
+PASS protocol4
+PASS protocol8
+PASS select4
+PASS select8
+PASS mesh4
+PASS mesh8
+PASS fresh4
+PASS fresh8
+COVER N=4 frames=41
+COVER N=8 frames=105
+
+Verilator 5.054 | cocotb 2.0.1 | pyuvm 4.0.1 | make uvm
+N=4 completed=8 offers=287 reset phases=5 bins=8
+N=8 completed=8 offers=1151 reset phases=5 bins=8
+Both Recovery tests passed. Counts include stalled offers.
+See AUDIT.md for assumptions, cutpoints and manual proof steps.
