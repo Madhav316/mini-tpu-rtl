@@ -9,3 +9,6 @@ for n in 4 8; do
     -CFLAGS "-std=c++20 -DSIZE=$n" host/control.sv host/test.cpp >build/host$n.log
   build/host$n/Vcontrol
 done
+verilator --cc --exe --build -j 2 --top burst_plan --Mdir build/plan \
+  -CFLAGS "-std=c++20 -UNDEBUG" host/burst_plan.sv host/plan.cpp >build/plan.log
+build/plan/Vburst_plan

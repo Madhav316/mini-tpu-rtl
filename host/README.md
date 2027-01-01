@@ -21,3 +21,9 @@ A future consumer must check address range and overlap, arm the 4N²-byte destin
 ## Recorded simulation
 
 Verilator 5.054 passed 144 combinations per build (3 registers × 3 AW/W orders × 16 strobes). N=4 completed 2,760 simulated cycles and N=8 completed 2,728. Directed checks include held B and R responses, busy rejection, queued descriptor stability, simultaneous completion and flag clear, and resets during split writes, pending responses and execution. This is sampled simulation with a mock job consumer.
+
+## Burst planning subset
+
+The stand-alone burst_plan block checks both initial ranges for alignment, nonzero length, overlap and 32-bit address wrap. Supply NK/4 read beats and N²/2 write beats, excluding the synthesized header. Latch legal once before issuing either channel. On each channel advance its pointer by eight bytes per completed beat and decrement its remaining count. Each output count is the minimum of remaining beats, 16 and beats to the next 4 KiB boundary. Issue only for a nonzero count and encode AxLEN as count minus one. This helper drives no bus signals and is not wired into control.
+
+The same make host run passed all 512 aligned page offsets × 128 positive lengths for both counts and 15 directed boundary cases, including an end exactly at 2³².
