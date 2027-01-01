@@ -64,6 +64,20 @@ Run `make matrix`. The same I, S, O, δ, λ and cardinalities in §§1–3 apply
 
 The proof scripts assemble temporary modules in proof/. Removing the external data port in sequential SAT is intentional. The mux and arithmetic are checked separately. The initial unsplit N=8 mesh run was interrupted without a verdict. The compositional queries above replace it. No single solver assertion directly compares arbitrary histories to the whole matrix product.
 
+### Uncut RTL composition
+
+Run `make matrix` for the preceding component lemmas, then `make compose` for the independent transition proof and `bash dv/check-offset.sh` for its negative control. See [recorded results](evidence/compose.txt). The input and state counts in §§1–3 still apply. No simulation of all data is claimed.
+
+**P1–P3.** The second flow reads the SHA-pinned tile directly, flattens it including every MAC, retains RAM arrays and emits SMT-LIB with Yosys. It uses no substituted MAC, deleted output, formal assumptions or cut wires. In dv/compose.py, transition() reads the current-state signals and extracts the full simultaneous next-state map from tile_t. It checks the count and unique binding of all registers and arrays. The parser assertions are expression handles, never solver hypotheses. prove() accepts a simplified truth or UNSAT of the negated goal. SAT, unknown, timeout and failed structural checks stop the run.
+
+The reset and inductive step establish J. The phase and counter checks link accepted commands to exactly K loads, Prime, enabled Run steps and ordered Send. For each bank, G updates only on accepted words. The prefix predicate forgets old contents at Idle and at issue with zero loads. Its induction over an arbitrary slot proves read alignment with G[t] whenever Run consumes t<K. For each enabled time the checker specializes this theorem to the injection muxes. Speculative reads at t≥K cannot affect either input. A hold preserves the controller and memory state. The mesh transition independently checks hold and clear for every register. Cancellation masks output and restarts the induction at Idle.
+
+**P4–P6.** check_mesh() proves every actual register update against the same hop() function used by compose(), including signed multiply, add, clear and hold. Start with cleared registers. For t=0…63+2N−2 and every physical (i,j), Z3 checks both operands at p=t−i−j against independent indexed reads, zero outside active lanes and 0≤p<K. Python checks the previous prefix and the exact addition expression by AST identity. Congruence of multiplication and addition permits replacing the just-proved operand pair by the reference pair. The resulting prefix becomes the next state. Signed corner bounds exclude overflow. The endpoint equivalence links t=K+2N−3 to the controller comparison. The finite 70/78 enabled-update schedules cover every legal K. They impose no wall-clock bound.
+
+**P7–P9.** For each endpoint, specialize kr=K−1, substitute the prefix into the actual row-major mux at q=iN+j and prove equality to a separate beat-order fold. Check all q, all K, arbitrary encoded shapes and paired words. Generalize the raw subterm in the actual data expression, check exact reconstruction and prove the result against a widened guard-bit rounding and saturation formula for arbitrary raw, op and shift. Ordered index progression, state holds and output equations cover repeated offers, even with pause. Safety extends over repeated commands and arbitrary finite or infinite stalls by the clear and stutter cases. Eventual completion still uses the rank argument and A3.
+
+This is a compositional proof over the unmodified RTL transition, with the Python driver applying induction, substitution and congruence. It is not a single global temporal assertion or independently kernel-checked proof certificate. The 41/105-frame covers remain existential. Neither tool flow models X/Z, metastability, FPGA RAM collision semantics beyond the RTL, synthesis equivalence, AXI or hardware timing.
+
 ## 5. Completeness matrix
 
 **Issue #3 extension.** The following results supersede corresponding baseline limits. The baseline remains below for reproducibility.
@@ -72,8 +86,8 @@ The proof scripts assemble temporary modules in proof/. Removing the external da
 |---|---|---|---|
 |P1, P2, P8|J, rank, pins and transaction counters follow δ|reset base and arbitrary step, protocol + rank|Unbounded component proof, eventual service conditional on A3|
 |P3|fresh prefix equals G, read pair equals G[t] for t<K|induction, fresh|Unbounded component proof|
-|P4–P6|fixed-width MAC, F and all enabled delay and sum updates|combinational SAT and arbitrary one-step mesh|Universal component results. Path and prefix induction above is manual|
-|P7, P9|raw=sums[idx], stall stability, no canceled terms, exact offsets|select SAT + compositional argument|Universal mux check. End-to-end result depends on manual composition|
+|P4–P6|fixed-width MAC, F and all enabled delay and sum updates|SAT + uncut SMT and symbolic fold|PASS for both sizes including machine-checked alignment and prefix composition|
+|P7, P9|raw=sums[idx], stall stability, no canceled terms, exact offsets|SAT + uncut SMT composition|PASS for two-state safety via transition induction and all 5,120 endpoint bindings|
 |Reachability|stalled Send → reset → fresh issue → Run pause → accepted paused last → Idle|SAT witness at 41 / 105 frames|Existential K=1, zero-initialized control, data cone removed. No all-traces claim|
 |Integration|all offered data, last and handshake timing against an accepted-beat model|pyuvm sampled|287 / 1151 offers PASS. Eight completions per size|
 
@@ -120,4 +134,4 @@ Both sizes unless specified. “Sampled” applies to the integrated tile even w
 
 Confirm this snapshot and its README match the intended revision, including bit order, ties, signed saturation, padding, custom pause during Send and abort semantics. Validate A1–A3 against the actual source and sink, especially joint service under intermittent pause. Review the arithmetic model's shared signed-product semantics, the post extraction, history alignment, arbitrary initial SAT state, rank bounds and each hop in §4 before relying on compositional reasoning. Review two-state memory and reset assumptions against actual FPGA inference and confirm board revision separately.
 
-For #3, additionally review the symbolic-slot quantifier, J as the control invariant, the two-frame shadow-register alignment, the MAC binding and the composition of G, path delays, C and F. A mechanically checked global refinement theorem remains open. The control witnesses do not cover every assertion antecedent. No AXI or FPGA implementation claims follow.
+For #3, additionally review the symbolic-slot quantifier, J as the control invariant, the two-frame shadow-register alignment, the MAC binding and the composition of G, path delays, C and F. Review the SMT signal bindings, coverage of phase partitions and the Python congruence steps. The checker itself has no independent correctness proof. The control witnesses do not cover every assertion antecedent. No AXI or FPGA implementation claims follow.

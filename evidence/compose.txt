@@ -1,0 +1,37 @@
+Original tile only, SHA-256 5e3864f0ced675b5312111b010de2b6a3d0f0b5f45887c2e283c90c6c11cca68
+Yosys 0.72, Python 3.12, z3-solver 4.13.4.0
+make compose (obligations count prove calls, including simplified truths)
+Z3 4.13.4 timeout=30000ms per solver call
+N=4 actual mesh equations=60
+N=4 controller, paired-bank induction and stalls PASS
+N=4 output binding and post PASS
+N=4 alignment/prefix=1120 final dots=1024 PASS
+N=4 obligations=2544 PASS
+Z3 4.13.4 timeout=30000ms per solver call
+N=8 actual mesh equations=248
+N=8 controller, paired-bank induction and stalls PASS
+N=8 output binding and post PASS
+N=8 alignment/prefix=4992 final dots=4096 PASS
+N=8 obligations=10548 PASS
+No solver timeouts, unknowns or DUT counterexamples.
+bash dv/check-offset.sh (deliberate reference error only)
+Detected late operand reference N=4 cell=(0,0) t=0
+SAT witness: bank A slot zero = 255, bank B slot zero = 0.
+make matrix
+PASS mac_check
+PASS post_check
+PASS rank4
+PASS rank8
+PASS protocol4
+PASS protocol8
+PASS select4
+PASS select8
+PASS mesh4
+PASS mesh8
+PASS fresh4
+PASS fresh8
+COVER N=4 frames=41
+COVER N=8 frames=105
+make uvm (sampled)
+N=4 completed=8 offers=287 reset phases=5 bins=8
+N=8 completed=8 offers=1151 reset phases=5 bins=8

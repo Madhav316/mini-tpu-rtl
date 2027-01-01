@@ -26,3 +26,7 @@ uvm: hashes
 	@for n in 4 8; do \
 	  PATH="$(CURDIR)/deps/verilator/bin:$$PATH" $(MAKE) -f dv/uvm.mk N=$$n || exit 1; \
 	done
+
+.PHONY: compose
+compose: hashes
+	bash dv/compose.sh
