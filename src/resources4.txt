@@ -1,0 +1,45 @@
+       88   $_OR_
+        6   $_XNOR_
+       44   $_XOR_
+       16   $scopeinfo
+       16   DSP48E1
+        2   RAMB18E1
+      235 submodules
+       36   CARRY4
+      199   FDRE
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+     1432 tile
+
+        +----------Count including submodules.
+        | 
+     1707 wires
+     6914 wire bits
+      157 public wires
+     2501 public wire bits
+       18 ports
+      123 port bits
+        - memories
+        - memory bits
+        - processes
+     1432 cells
+      150   $_AND_
+      961   $_MUX_
+      132   $_NOT_
+       17   $_ORNOT_
+       88   $_OR_
+        6   $_XNOR_
+       44   $_XOR_
+       16   $scopeinfo
+       16   DSP48E1
+        2   RAMB18E1
+      235 submodules
+       36   CARRY4
+      199   FDRE
+
+End of script. Logfile hash: cb01f02426, time: 11.73s, user: 11.74s, system: 0.00s
+Yosys 0.72 (git sha1 fef57373c, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+Time spent: 58% 17x read_verilog (6 sec), 13% 7x techmap (1 sec), ...

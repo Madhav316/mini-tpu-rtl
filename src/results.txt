@@ -1,0 +1,4 @@
+Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261210-bbb60a4 (mod)
+PASS N=8 configuration_bins=524288 extrema=2 words=33554560 holds=23954743 aborts=208
+PASS N=4 configuration_bins=131072 extrema=2 words=2097184 holds=3736458 aborts=152
+PASS 65536 operand pairs x 4 seeds = 262144 MAC checks

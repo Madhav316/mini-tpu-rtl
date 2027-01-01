@@ -1,0 +1,4 @@
+proof4.log:SAT proof finished - no model found: SUCCESS!
+proof4.log:Yosys 0.72 (git sha1 fef57373c, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
+proof8.log:SAT proof finished - no model found: SUCCESS!
+proof8.log:Yosys 0.72 (git sha1 fef57373c, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)
