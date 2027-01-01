@@ -12,11 +12,12 @@ Linux, Python 3.12, GNU make, C++20 and sha256sum. Run from the repository root 
 
 ```bash
 python3 -m pip install --target deps verilator==5.54.0 yowasp-yosys==0.72.0.0.post1310
+make axis
 make check
 make replay
 ```
 
-Allow several minutes. `make check` checks source hashes, runs the independent Python/Verilator vectors and runs Yosys SAT. Use `make directed` or `make formal` separately. `make replay` runs the original controller proof, convolution, encoded sweep, operand sweep and Lab 01 regression on a scratch copy. Run `make map` for the separate pre-LUT Xilinx resource pass. For Vivado, run `cd src` then `vivado -mode batch -source vivado.tcl -tclargs 8` or substitute 4. This is out-of-context only.
+Run `make axis` for the [64-bit stream wrapper](axis/README.md), its Python reference, protocol scoreboard and packer SAT checks. Allow several minutes for the original regressions. `make check` checks source hashes, runs the independent Python/Verilator vectors and runs Yosys SAT. Use `make directed` or `make formal` separately. `make replay` runs the original controller proof, convolution, encoded sweep, operand sweep and Lab 01 regression on a scratch copy. Run `make map` for the separate pre-LUT Xilinx resource pass. For Vivado, run `cd src` then `vivado -mode batch -source vivado.tcl -tclargs 8` or substitute 4. This is out-of-context only.
 
 ## Evidence and limits
 
@@ -35,7 +36,7 @@ See [audit](AUDIT.md) for assumptions, mathematical arguments and proof gaps, [s
 - [ ] Check little-endian lane packing, zero padding, half-away rounding and saturation against the host model.
 - [ ] Confirm pause leaves SEND live. Check reset during stalled output, then issue a fresh command. Review A1–A3 and fairness against the intended host.
 - [ ] Add a ghost operand store and prove arbitrary-cell alignment, bank freshness, output stability and cancellation across repeated commands. End-to-end equivalence remains open.
-- [ ] Build a 64-bit AXI stream adapter. Require stable stalled beats, correct length and malformed TLAST recovery before AXI-Lite and DMA. Add full UVM agents and scoreboard.
+- [ ] Review the stream packet format and abort policy. Next implement AXI-Lite status and DMA ordering tests, then full UVM agents and scoreboard.
 - [ ] Confirm board revision and compare both sizes in Vivado for LUTs, clock slack and routing before board tests.
 
 ## Provenance
