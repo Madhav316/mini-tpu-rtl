@@ -36,7 +36,7 @@ See [audit](AUDIT.md) for assumptions, mathematical arguments and proof gaps, [s
 - [ ] Check little-endian lane packing, zero padding, half-away rounding and saturation against the host model.
 - [ ] Confirm pause leaves SEND live. Check reset during stalled output, then issue a fresh command. Review A1–A3 and fairness against the intended host.
 - [ ] Add a ghost operand store and prove arbitrary-cell alignment, bank freshness, output stability and cancellation across repeated commands. End-to-end equivalence remains open.
-- [ ] Review the stream packet format and abort policy. Next implement AXI-Lite status and DMA ordering tests, then full UVM agents and scoreboard.
+- [ ] Run `make host` to check the [AXI-Lite control block](host/README.md). Next connect its job interface to the stream and DMA path and test memory ordering.
 - [ ] Confirm board revision and compare both sizes in Vivado for LUTs, clock slack and routing before board tests.
 
 ## Provenance

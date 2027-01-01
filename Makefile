@@ -22,3 +22,7 @@ axis: hashes
 .PHONY: axis-dv
 axis-dv: axis
 	bash dv_axis/run.sh
+
+.PHONY: host
+host:
+	bash host/test.sh
