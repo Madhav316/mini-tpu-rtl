@@ -12,6 +12,7 @@ prove(){
  echo PASS "$6"
 }
 for top in mac_check post_check; do prove "$top" "src/tile.sv proof/miter.sv" "" "" "" "$top"; done
+if [[ ${1:-} == arithmetic ]]; then exit 0; fi
 for part in local bank; do
  { sed '$d' src/tile.sv; if [[ $part == local ]]; then cat src/control.svh; fi; cat "$part.svh"; echo endmodule; } >proof/$part.sv
  for n in 4 8; do

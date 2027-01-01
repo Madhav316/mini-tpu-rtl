@@ -13,8 +13,11 @@ Linux, Python 3.12, GNU make, C++20 and sha256sum. Run from the repository root 
 ```bash
 python3 -m pip install --target deps verilator==5.54.0 yowasp-yosys==0.72.0.0.post1310
 make check
+make matrix
 make replay
 ```
+
+For [#3](https://github.com/Madhav316/mini-tpu-rtl/issues/3), `make matrix` runs the [component proofs](AUDIT.md#matrix-refinement-for-issue-3) and cancellation witnesses. In an active virtual environment run `python3 -m pip install pyuvm==4.0.1 cocotb==2.0.1`, then `make uvm` for pin-level tests.
 
 Allow several minutes. `make check` checks source hashes, runs the independent Python/Verilator vectors and runs Yosys SAT. Use `make directed` or `make formal` separately. `make replay` runs the original controller proof, convolution, encoded sweep, operand sweep and Lab 01 regression on a scratch copy. Run `make map` for the separate pre-LUT Xilinx resource pass. For Vivado, run `cd src` then `vivado -mode batch -source vivado.tcl -tclargs 8` or substitute 4. This is out-of-context only.
 
@@ -25,7 +28,8 @@ Allow several minutes. `make check` checks source hashes, runs the independent P
 | Encoded command sweep | 131,072 N=4 and 524,288 N=8 configurations | One sampled dataset per setting |
 | Independent traces | 804,750 and 3,544,234 edges | Directed routes, stalls and reset recovery |
 | Arithmetic SAT | MAC and postprocessing passed | Combinational blocks only |
-| Sequential SAT | Reset/legality and progress rank under assumptions, local control and bank checks at frame 3 | Eventual completion requires service |
+| Matrix SAT | Controller and bank induction, local mesh and mux checks | Manual composition, progress requires service |
+| pyuvm | 287 and 1,151 offers checked, 8 completed commands per size | Sampled stalls and resets |
 | FPGA mapping | 16 or 64 DSP48E1 and two RAMB18 or RAMB36 respectively | Provisional XC7Z007S, no routed timing or hardware result |
 
 See [audit](AUDIT.md) for assumptions, mathematical arguments and proof gaps, [summaries](evidence/) for archived outputs and [questions](src/base/questions.md) with [answers](src/base/answers.md) for baseline practice. Lab 01 proposals are historical. Lab 02 defines the current interface.
@@ -34,8 +38,8 @@ See [audit](AUDIT.md) for assumptions, mathematical arguments and proof gaps, [s
 
 - [ ] Check little-endian lane packing, zero padding, half-away rounding and saturation against the host model.
 - [ ] Confirm pause leaves SEND live. Check reset during stalled output, then issue a fresh command. Review A1–A3 and fairness against the intended host.
-- [ ] Add a ghost operand store and prove arbitrary-cell alignment, bank freshness, output stability and cancellation across repeated commands. End-to-end equivalence remains open.
-- [ ] Build a 64-bit AXI stream adapter. Require stable stalled beats, correct length and malformed TLAST recovery before AXI-Lite and DMA. Add full UVM agents and scoreboard.
+- [ ] Review the per-hop and accumulation argument, then mechanize the end-to-end composition.
+- [ ] Build a 64-bit AXI stream adapter. Require stable stalled beats, correct length and malformed TLAST recovery before AXI-Lite and DMA. The tile agents do not cover AXI.
 - [ ] Confirm board revision and compare both sizes in Vivado for LUTs, clock slack and routing before board tests.
 
 ## Provenance

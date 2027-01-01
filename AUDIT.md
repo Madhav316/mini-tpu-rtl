@@ -1,6 +1,6 @@
 # Mini TPU Lab 02 | independent verification
 
-Frozen input Lab 02 archive, SHA-256 6ced2d8188f3356a97c729a9ef967302c8c7ff3bbe9223a82756890714397a4f. SHA256SUMS pins the entire extracted src tree including nested Lab 01 in src/base. No upstream commit supplied. Authority assumed here is src/README.md plus the tile port declarations. No claim about later design chat revisions or other RTL. Blackboard XC7Z007S provisional, RTL only.
+Frozen input Lab 02 archive, SHA-256 6ced2d8188f3356a97c729a9ef967302c8c7ff3bbe9223a82756890714397a4f. SHA256SUMS pins the entire extracted src tree including nested Lab 01 in src/base. Issue #3 targets main e1f407ad870c5023bd77bd4a913145d1cb4400d8 (tree 71287b2f86f5d5afb90ed873111463edaaf19951). Authority assumed here is src/README.md plus the tile port declarations. No claim about later design chat revisions or other RTL. Blackboard XC7Z007S provisional, RTL only.
 
 In a clean extraction on Linux with Python 3.12, make, unzip and a C++20 compiler, install once with
 ```
@@ -52,7 +52,34 @@ Datapath argument for review. Before Run step t<K the held word is pair t by loa
 
 Simulation targets residual integration risk. oracle.py generates K=64 single impulses at each (i,j,p), scalar thresholds with poisoned inactive lanes across all mode/shift codes, then resets during a held edge at each maximum-command phase with immediate short recovery. Each ordinary phase waits twice, all output acceptances occur while paused. monitor.svh checks synchronous obligations and A2 on these traces, using explicit per-lane history because Verilator 5.054 generated a shared lane-0 past value for a generated $stable(probe) in the first checker. No RTL edits. Historical scripts are replayed for provenance.
 
+### Matrix refinement for issue #3
+
+Run `make matrix`. The same I, S, O, δ, λ and cardinalities in §§1–3 apply. Ghost state is observer history and imposes no input constraints. For each N use induction on rising edges starting with A1. Safety allows arbitrary binary inputs, even violations of A2. Only eventual completion uses A3.
+
+1. **Control.** J and rank are checked by induction.sh. The protocol observer starts from any J-state and predicts the next phase, accepted configuration, beat count, enabled update count and output number. The two-frame query checks every such transition, including stalls, and reset from any state. The direct pin equations are checked on the successor of an arbitrary state. Consequently address in Load counts preceding accepts and t in Run counts preceding advances, independent of elapsed time.
+2. **Operand history.** Fix any p∈[0,63]. Write G[p] only on paired acceptance number p. Invalidate on reset or issue. The fresh query proves, from arbitrary RAM, that slots below the load count (all p<K after loading) are fresh and equal G[p]. It also proves Run(t=p<K) ⇒ (qa,qb)=G[p]. Its precondition is reset or J and both prior implications. Reset establishes the implications vacuously in Idle. J is independently inductive. One arbitrary constant covers all slots since the observer has no influence on tile. A speculative read after K, including wrap at 64, has no data obligation.
+3. **Delay refinement.** Define Aᵢ(p) and Bⱼ(p) as signed bytes of G[p], zero outside [0,K) or inactive lanes. Cut qa and qb to unrestricted words in the mesh proof. The previous lemma discharges the read contract whenever injection is enabled. Check each mask, boundary, skew register and forward register. For each directed path define D₀(t) as its masked injection. For h≥1, Dₕ(0)=0 at entry to Run by issue clear and subsequent holds, Dₕ(t+1)=Dₕ₋₁(t). A paused edge leaves h and t unchanged. Hence Dₕ(t)=D₀(t−h) with zero negative indices. Path lengths i+j and j+i give the same p=t−i−j at every PE.
+4. **Reference accumulation.** In a scratch module assemble.py checks the literal port binding of the single generated MAC instance, then substitutes an independent arbitrary 32-bit result per PE per edge. cell.svh proves that the accumulator loads precisely that result on advance and otherwise clears or holds as specified. Substitute the universal mac_check theorem for that result. Define Cᵢⱼ(t)=Σ over 0≤p<t−i−j of Aᵢ(p)Bⱼ(p). At t=0 all sums and C are zero. Assuming equality before update t, the MAC adds precisely the common-index product, so the new value equals Cᵢⱼ(t+1). The range in §4 guarantees ordinary integer equality. After K+2N−2 updates even i+j=2N−2 has all K terms.
+5. **Observation.** The select check covers all idx and arbitrary sums in one frame. Substitute C into raw and use the separate post miter for F. The protocol check starts Send at zero and only advances on acceptance. A stall holds sums, configuration and index, so the next offer is identical unless reset. Reset masks valid, returns Idle, clears routes and invalidates ghost words. Repeating the base case excludes contributions from any canceled prefix. Rank gives the timing and conditional progress in §1.
+
+The proof scripts assemble temporary modules in proof/. Removing the external data port in sequential SAT is intentional. The mux and arithmetic are checked separately. The initial unsplit N=8 mesh run was interrupted without a verdict. The compositional queries above replace it. No single solver assertion directly compares arbitrary histories to the whole matrix product.
+
 ## 5. Completeness matrix
+
+**Issue #3 extension.** The following results supersede corresponding baseline limits. The baseline remains below for reproducibility.
+
+|Property|Formal statement|Method|Claim|
+|---|---|---|---|
+|P1, P2, P8|J, rank, pins and transaction counters follow δ|reset base and arbitrary step, protocol + rank|Unbounded component proof, eventual service conditional on A3|
+|P3|fresh prefix equals G, read pair equals G[t] for t<K|induction, fresh|Unbounded component proof|
+|P4–P6|fixed-width MAC, F and all enabled delay and sum updates|combinational SAT and arbitrary one-step mesh|Universal component results. Path and prefix induction above is manual|
+|P7, P9|raw=sums[idx], stall stability, no canceled terms, exact offsets|select SAT + compositional argument|Universal mux check. End-to-end result depends on manual composition|
+|Reachability|stalled Send → reset → fresh issue → Run pause → accepted paused last → Idle|SAT witness at 41 / 105 frames|Existential K=1, zero-initialized control, data cone removed. No all-traces claim|
+|Integration|all offered data, last and handshake timing against an accepted-beat model|pyuvm sampled|287 / 1151 offers PASS. Eight completions per size|
+
+`make uvm` uses pyuvm 4.0.1, cocotb 2.0.1 and Verilator 5.054. Active source and sink agents drive a deterministic schedule. A passive monitor publishes pre-edge pins. The subscriber reconstructs accepted outer products and checks every offer, including repeats. Seed 316 covers four modes × K∈{1,64}, shift 7, partial and full shapes, stalls in all phases, reset in Idle plus aborts in Load, Prime, Run and stalled final Send. Each abort precedes K=1 recovery. Expected offers are 2·8N² + 2(N²−1) + 1, including the aborted final hold. These are Python UVM components. No native SystemVerilog UVM run or AXI traffic.
+
+### Archived baseline
 
 Both sizes unless specified. “Sampled” applies to the integrated tile even where an isolated lemma has stronger evidence.
 
@@ -87,8 +114,10 @@ Both sizes unless specified. “Sampled” applies to the integrated tile even w
 |directed.sh|804750 / 3544234 edges|804750 / 3544234 PASS|Sampled A2-compliant traces|
 |base/run.sh|104 / 6656 / 1125|104 / 6656 / 1125 PASS|Lab 01 only|
 
-**Open work.** No unreachable assumptions are known. Directed traces witness both sizes through every phase and finite waits. No solver covers of every assertion antecedent or proof of exact reachability. The three-frame checks do not by themselves settle arbitrary histories. Proposed next proof uses ghost arrays updated solely on accepted beats, induction on delay depth and enabled time for an arbitrary cell, then an index-to-cell refinement across Send and resets. For a bounded alternative, 209/153 sampled edges cover initial reset plus one maximum unstalled command at N=8/4 through final transfer. Add one edge to observe return to idle. This longer BMC has not run and would leave longer stalls and repeated commands open. X/Z, power-up before reset, disabled data semantics, other N, AXI, external memory, asynchronous behavior, timing closure, board tests, synthesis equivalence and ASIC flows are excluded. map.sh stops before LUT mapping and vivado.tcl is a design flow. Their resource estimates were not reproduced as verification evidence.
+**Baseline limitations at the original audit.** No unreachable assumptions are known. Directed traces witness both sizes through every phase and finite waits. No solver covers of every assertion antecedent or proof of exact reachability. The three-frame checks do not by themselves settle arbitrary histories. Proposed next proof uses ghost arrays updated solely on accepted beats, induction on delay depth and enabled time for an arbitrary cell, then an index-to-cell refinement across Send and resets. For a bounded alternative, 209/153 sampled edges cover initial reset plus one maximum unstalled command at N=8/4 through final transfer. Add one edge to observe return to idle. This longer BMC has not run and would leave longer stalls and repeated commands open. X/Z, power-up before reset, disabled data semantics, other N, AXI, external memory, asynchronous behavior, timing closure, board tests, synthesis equivalence and ASIC flows are excluded. map.sh stops before LUT mapping and vivado.tcl is a design flow. Their resource estimates were not reproduced as verification evidence.
 
 ## 6. Human review
 
 Confirm this snapshot and its README match the intended revision, including bit order, ties, signed saturation, padding, custom pause during Send and abort semantics. Validate A1–A3 against the actual source and sink, especially joint service under intermittent pause. Review the arithmetic model's shared signed-product semantics, the post extraction, history alignment, arbitrary initial SAT state, rank bounds and each hop in §4 before relying on compositional reasoning. Review two-state memory and reset assumptions against actual FPGA inference and confirm board revision separately.
+
+For #3, additionally review the symbolic-slot quantifier, J as the control invariant, the two-frame shadow-register alignment, the MAC binding and the composition of G, path delays, C and F. A mechanically checked global refinement theorem remains open. The control witnesses do not cover every assertion antecedent. No AXI or FPGA implementation claims follow.

@@ -14,3 +14,15 @@ map: hashes
 	cp -r src/. build/
 	ln -sfn "$(CURDIR)/deps" build/deps
 	cd build && bash map.sh
+
+.PHONY: matrix uvm
+matrix: hashes
+	bash formal.sh arithmetic
+	bash induction.sh
+	bash dv/matrix.sh protocol select mesh fresh
+	bash dv/cover.sh
+
+uvm: hashes
+	@for n in 4 8; do \
+	  PATH="$(CURDIR)/deps/verilator/bin:$$PATH" $(MAKE) -f dv/uvm.mk N=$$n || exit 1; \
+	done
