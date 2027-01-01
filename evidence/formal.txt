@@ -1,0 +1,6 @@
+PASS mac_check
+PASS post_check
+PASS local4
+PASS local8
+PASS bank4
+PASS bank8

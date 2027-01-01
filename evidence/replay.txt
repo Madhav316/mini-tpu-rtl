@@ -1,0 +1,13 @@
+SAT proof finished - no model found: SUCCESS!
+SAT proof finished - no model found: SUCCESS!
+PASS convolutions 12 commands 64 scalar outputs 1248
+Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261210-bbb60a4 (mod)
+PASS N=8 configuration_bins=524288 extrema=2 words=33554560 holds=23954743 aborts=208
+PASS N=4 configuration_bins=131072 extrema=2 words=2097184 holds=3736458 aborts=152
+PASS 65536 operand pairs x 4 seeds = 262144 MAC checks
+Verilator 5.054 2026-11-01 rev vUNKNOWN-built20261210-bbb60a4 (mod)
+PASS 104 tiles, 6656 lanes, 1125 holds
+- tb.sv:28: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.54
+- Verilator: $finish at 11ns; walltime 0.018 s; speed 648.593 ns/s
+- Verilator: cpu 0.018 s on 1 threads; allocated 2 MB
